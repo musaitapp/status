@@ -17,13 +17,15 @@ jobs:
       group: observe
     permissions:
       contents: write
+      # To start the next run (the last step).
+      actions: write
     env:
       GIT_AUTHOR_NAME: github-actions[bot]
       GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       GIT_COMMITTER_NAME: github-actions[bot]
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-      # Checks per run, five minutes apart (1 to 6). Raise it when GitHub starts the schedule too rarely.
-      ROUNDS: ${{ vars.STATUS_ROUNDS || '1' }}
+      # Checks per run, five minutes apart (1 to 6). A run starts the next one when it ends.
+      ROUNDS: ${{ vars.STATUS_ROUNDS || '6' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check and publish
@@ -32,6 +34,17 @@ jobs:
             [ "$round" = 1 ] || sleep 300
             observer/publish.sh
           done
+      # GitHub starts a schedule late or, on a new repository, not at all for hours. Every run therefore
+      # starts its successor; the schedule only restarts a chain that broke. Nothing is started while
+      # another run already waits, so the two never pile up.
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waiting="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow observe.yml --limit 20 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "pending" or .status == "waiting" or .status == "requested")] | length')"
+          [ "$waiting" != 0 ] || gh workflow run observe.yml --repo "$GITHUB_REPOSITORY"
 
   # GitHub switches a schedule off after 60 days without repository activity. Enabling the workflow
   # again, once a day, restarts that count.
