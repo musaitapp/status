@@ -25,10 +25,11 @@ export const redirectsTo = (response, url, path) => {
   return location.origin === new URL(url).origin && location.pathname === path;
 };
 
-/** A blocked, malformed or uncontrolled answer proves nothing: the component is unknown, not down. */
+/** A blocked, malformed or uncontrolled answer proves nothing by itself: without a proven failure the component is unknown. */
 export function assess(rows) {
-  if (rows.some(row => !row?.control || row.confidence !== 'high')) return 'unknown';
+  if (rows.some(row => !row?.control)) return 'unknown';
   if (rows.every(row => row.failure === 'none')) return 'ok';
-  if (rows.some(row => row.failure === 'data') || rows.every(row => ['server', 'transport', 'timeout'].includes(row.failure))) return 'outage';
-  return 'partial';
+  const proven = rows.filter(row => row.confidence === 'high' && row.failure !== 'none');
+  if (!proven.length) return 'unknown';
+  return proven.length === rows.length || proven.some(row => row.failure === 'data') ? 'outage' : 'partial';
 }

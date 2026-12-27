@@ -1,0 +1,44 @@
+name: Note
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "incident: note on the newest incident of a component. maintenance: planned work. notice: announcement. remove: take back by id."
+        type: choice
+        options: [incident, maintenance, notice, remove]
+        required: true
+      text:
+        description: "Turkish, public, at most 500 characters"
+      services:
+        description: "web, login, messages, panel, ai (with commas; one for an incident)"
+      from:
+        description: "2026-12-29 03:00 in Istanbul's time; empty: now"
+      until:
+        description: "2026-12-29 03:30; empty for a notice: 24 hours"
+      id:
+        description: "For remove: the id printed when it was written"
+
+permissions: {}
+
+jobs:
+  note:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: observer/publish.sh note
+        env:
+          KIND: ${{ inputs.kind }}
+          TEXT: ${{ inputs.text }}
+          SERVICES: ${{ inputs.services }}
+          FROM: ${{ inputs.from }}
+          UNTIL: ${{ inputs.until }}
+          ID: ${{ inputs.id }}

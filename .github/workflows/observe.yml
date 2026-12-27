@@ -3,58 +3,52 @@ name: Observe
 on:
   schedule:
     - cron: "*/5 * * * *"
-    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   observe:
-    if: github.event.schedule != '17 4 * * *'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 50
+    # One run checks, at most one waits. A newer waiting run replaces the older one.
     concurrency:
       group: observe
     permissions:
       contents: write
-      # To start the next run (the last step).
+      # To start the next run and to keep the schedule on.
       actions: write
+      # To say that the watcher is silent.
+      issues: write
     env:
       GIT_AUTHOR_NAME: github-actions[bot]
       GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       GIT_COMMITTER_NAME: github-actions[bot]
       GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-      # Checks per run, five minutes apart (1 to 6). A run starts the next one when it ends.
+      GH_TOKEN: ${{ github.token }}
+      # Checks per run, five minutes apart (1 to 6). 0 stops the chain.
       ROUNDS: ${{ vars.STATUS_ROUNDS || '6' }}
     steps:
+      # GitHub starts a schedule late or, on a new repository, not at all for hours. Every run therefore queues its
+      # successor before it does anything else: the next one starts when this one ends, however it ends (cancelled,
+      # failed, lost machine). The schedule only restarts a chain that broke. Enabling the workflow again keeps
+      # GitHub from switching it off after 60 days without activity.
+      - name: Queue the next run
+        if: env.ROUNDS != '0'
+        run: |
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/observe.yml/enable" || echo '::warning::Not enabled.'
+          waiting="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow observe.yml --limit 20 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "pending" or .status == "waiting" or .status == "requested")] | length')" || waiting=0
+          [ "$waiting" != 0 ] || gh workflow run observe.yml --repo "$GITHUB_REPOSITORY" || echo '::warning::Not queued.'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check and publish
-        run: |
-          for round in $(seq 1 "$ROUNDS"); do
-            [ "$round" = 1 ] || sleep 300
-            observer/publish.sh
-          done
-      # GitHub starts a schedule late or, on a new repository, not at all for hours. Every run therefore
-      # starts its successor; the schedule only restarts a chain that broke. Nothing is started while
-      # another run already waits, so the two never pile up.
-      - name: Start the next run
-        if: always()
+        if: env.ROUNDS != '0'
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          waiting="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow observe.yml --limit 20 --json status \
-            --jq '[.[] | select(.status == "queued" or .status == "pending" or .status == "waiting" or .status == "requested")] | length')"
-          [ "$waiting" != 0 ] || gh workflow run observe.yml --repo "$GITHUB_REPOSITORY"
-
-  # GitHub switches a schedule off after 60 days without repository activity. Enabling the workflow
-  # again, once a day, restarts that count.
-  keep-alive:
-    if: github.event.schedule == '17 4 * * *' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/observe.yml/enable"
-        env:
-          GH_TOKEN: ${{ github.token }}
+          BOOKING_PAGE: ${{ secrets.BOOKING_PAGE }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WATCH_URL: ${{ secrets.WATCH_URL }}
+        run: observer/loop.sh
+      # A run that fails at once must not start the next one in a tight circle.
+      - name: Slow down after a failure
+        if: failure()
+        run: sleep 120
