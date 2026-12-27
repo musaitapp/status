@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="müsait hizmetlerinin güncel durumu ve son 90 günün özeti.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Hizmet durumu · müsait</title>
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./history.css">
+  <script type="module" src="./page.mjs"></script>
+</head>
+<body>
+  <main>
+    <header><strong>müsait<span>.</span></strong> Hizmet durumu</header>
+    <div role="status">
+      <h1 id="headline">? Durum doğrulanamıyor</h1>
+      <p id="time">Güncel durum bilgisi henüz alınmadı.</p>
+    </div>
+    <noscript>Güncel durum için JavaScript gerekli.</noscript>
+    <section aria-label="Hizmetler" id="rows"></section>
+    <p id="legend" hidden><span><i data-day="ok"></i> Aksamasız gün</span><span><i data-day="down"></i> Aksama görülen gün</span><span><i data-day="none"></i> Ölçüm yok</span></p>
+    <section id="history" hidden>
+      <h2>Son olaylar</h2>
+      <div id="recent"></div>
+    </section>
+    <footer>
+      <p>Kontroller yaklaşık 5 dakikada bir, müsait sunucularından bağımsız olarak yapılır. Bir hizmet, art arda iki başarısız kontrolden sonra aksamış sayılır.</p>
+      <p>WhatsApp, Telegram, Instagram ve SMS iletimi bu sayfada ölçülmez.</p>
+      <p><a href="https://musait.app">musait.app</a></p>
+    </footer>
+  </main>
+</body>
+</html>
