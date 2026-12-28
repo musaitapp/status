@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#bfdef8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1614" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="müsait hizmetlerinin güncel durumu, son 90 günün özeti ve olaylar.">
+  <meta name="theme-color" content="#a9d3f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d3a31" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="müsait hizmetlerinin güncel durumu, planlı bakımlar ve geçmiş olaylar.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Hizmet durumu · müsait</title>
+  <link rel="canonical" href="https://durum.musait.app/">
   <link rel="icon" href="./icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="alternate" type="application/atom+xml" title="müsait hizmet durumu" href="https://raw.githubusercontent.com/musaitapp/status/state/feed.xml">
@@ -17,47 +18,41 @@
   <script type="module" src="./page.mjs"></script>
 </head>
 <body>
-  <header>
-    <a class="brand" href="https://musait.app">müsait</a>
-    <span>Hizmet durumu</span>
-  </header>
-  <main>
+  <header><a class="brand" href="https://musait.app">müsait</a></header>
+  <!-- Busy until the first answer: the page below the headline appears in one step and nothing on screen moves. -->
+  <main aria-busy="true">
     <section class="hero" aria-label="Genel durum">
-      <span id="mark" class="mark" data-state="unknown"></span>
-      <div>
-        <h1 id="headline" role="status">Durum bilgisi yükleniyor</h1>
-        <p id="time"></p>
-      </div>
+      <span id="mark" class="mark"></span>
+      <h1 id="headline" role="status">Hizmet durumu</h1>
+      <p id="time"></p>
+      <p id="unread" hidden>Son bilgi <a href="https://github.com/musaitapp/status/tree/state">düz metin olarak</a> da okunabilir.</p>
+      <noscript><p>Güncel durum <a href="https://github.com/musaitapp/status/tree/state">düz metin olarak</a> okunabilir. Bu sayfa JavaScript ile çalışır.</p></noscript>
     </section>
-    <noscript><p>Bu sayfa JavaScript ile çalışır. Aynı bilgi düz metin olarak <a href="https://github.com/musaitapp/status/tree/state">GitHub üzerinde</a> okunabilir.</p></noscript>
-    <section id="notices" aria-label="Duyurular" hidden></section>
-    <section id="services" aria-labelledby="services-title" hidden>
-      <h2 id="services-title">Hizmetler</h2>
+    <section id="current" class="sheet" aria-label="Süren olaylar ve duyurular" hidden></section>
+    <section id="services" class="sheet" aria-label="Hizmetler" hidden></section>
+    <section id="history" class="sheet" aria-labelledby="history-title" hidden>
+      <div class="top"><h2 id="history-title">Geçmiş</h2><p id="total"></p></div>
+      <div id="days"></div>
+      <div id="past"></div>
+    </section>
+  </main>
+  <footer>
+    <details>
+      <summary>Bu sayfa nasıl okunur?</summary>
       <ul id="legend">
-        <li><i data-day="ok"></i>Aksamasız gün</li>
+        <li><i data-day="ok"></i>Aksama yok</li>
         <li><i data-day="down"></i>Aksama</li>
         <li><i data-day="long"></i>Uzun aksama</li>
         <li><i data-day="planned"></i>Planlı bakım</li>
         <li><i data-day="none"></i>Ölçüm yok</li>
       </ul>
-      <div id="rows"></div>
-    </section>
-    <section id="history" aria-labelledby="history-title" hidden>
-      <h2 id="history-title">Olaylar</h2>
-      <div id="recent"></div>
-      <details id="older" hidden><summary>Daha eski olaylar</summary><div id="older-list"></div></details>
-    </section>
-  </main>
-  <footer>
-    <p id="independent">Kontroller GitHub üzerinde, müsait'in kendi sunucularının dışında yapılır.</p>
-    <details>
-      <summary>Ölçüm nasıl yapılır?</summary>
-      <p>Hizmetler yaklaşık 5 dakikada bir, oturum açılmadan ve hiçbir kayıt oluşturulmadan kontrol edilir. Art arda iki başarısız kontrol aksama sayılır ve olay kendiliğinden açılır; ilk başarılı kontrolle kapanır. Çalışan ama art arda iki kontrolde 4 saniyeden geç yanıt veren hizmet "yavaş" görünür ve çalışma oranını düşürmez.</p>
-      <p>Çalışma oranı yalnızca sonuç alınan kontrollerden hesaplanır. Ölçüm olmayan günler ve önceden duyurulan bakımlar orana katılmaz.</p>
-      <p>Paneldeki işlemler ve asistan yanıtlarının içeriği ölçülmez. WhatsApp, Telegram, Instagram ve SMS sağlayıcılarının kendi kesintileri de burada görünmeyebilir.</p>
+      <p>Hizmetler yaklaşık 5 dakikada bir, müsait'in kendi sunucularının dışından kontrol edilir. Art arda iki başarısız kontrol aksama sayılır. WhatsApp ve SMS gibi sağlayıcıların kendi kesintileri burada görünmeyebilir.</p>
     </details>
-    <p>Bu adres açılmadığında aynı bilgi <a href="https://github.com/musaitapp/status/tree/state">github.com/musaitapp/status/tree/state</a> adresinden okunabilir.</p>
-    <p><a href="https://raw.githubusercontent.com/musaitapp/status/state/feed.xml">Olay akışı (Atom)</a> · <a href="https://musait.app">musait.app</a></p>
+    <nav aria-label="Diğer adresler">
+      <a href="https://github.com/musaitapp/status/tree/state">Düz metin</a>
+      <a href="https://raw.githubusercontent.com/musaitapp/status/state/feed.xml">Olay akışı</a>
+      <a href="https://musait.app">musait.app</a>
+    </nav>
   </footer>
 </body>
 </html>

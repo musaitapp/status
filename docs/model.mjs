@@ -42,15 +42,14 @@ export function present(state, now) {
     const results = recent.map(check => check[service]);
     const days = Array.from({ length: HISTORY_DAYS }, (_, i) => {
       const date = dayOf(now - (HISTORY_DAYS - 1 - i) * DAY_MS);
-      const { ok = 0, down = 0, planned = 0, ms = 0, timed = 0 } = byDate.get(date)?.[service] ?? {};
-      return { date, ok, down, planned, ms, timed, share: share(ok, down), state: dayState({ ok, down, planned }) };
+      const { ok = 0, down = 0, planned = 0 } = byDate.get(date)?.[service] ?? {};
+      return { date, ok, down, planned, share: share(ok, down), state: dayState({ ok, down, planned }) };
     });
-    const total = (key, list = days) => list.reduce((sum, day) => sum + day[key], 0);
+    const total = key => days.reduce((sum, day) => sum + day[key], 0);
     const shown = stale || !states.includes(stored?.state) ? 'unknown'
       : ['partial', 'outage'].includes(stored.state) && inMaintenance(notices, service, now) ? 'maintenance'
       : stored.state === 'ok' && stored.slowChecks >= SLOW_CHECKS ? 'slow' : stored.state;
-    const times = recent.filter(check => Number.isFinite(check.ms?.[service])).map(check => ({ at: Date.parse(check.at), ms: check.ms[service] }));
-    const month = days.slice(-30);
+    const times = recent.filter(check => Number.isFinite(check.ms?.[service])).map(check => check.ms[service]);
     return {
       service,
       state: shown,
@@ -58,9 +57,7 @@ export function present(state, now) {
       quarter: share(total('ok'), total('down')),
       measured: count(days, day => day.ok + day.down > 0),
       days,
-      times,
-      median: median(times.map(item => item.ms)),
-      average: total('timed', month) ? Math.round(total('ms', month) / total('timed', month)) : null,
+      median: median(times),
     };
   });
   const has = value => rows.some(row => row.state === value);

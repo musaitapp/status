@@ -1,6 +1,6 @@
 # müsait status
 
-The public status page of [müsait](https://musait.app): <https://status.musait.app>
+The public status page of [müsait](https://musait.app): <https://durum.musait.app>
 
 The same status as text, at an address that does not need the DNS of `musait.app`: <https://github.com/musaitapp/status/tree/state>
 

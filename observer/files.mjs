@@ -5,7 +5,7 @@ import { present } from '../docs/model.mjs';
 import { about, describe, headline, independent, labels, length, names, percent, time } from '../docs/text.mjs';
 import { load } from './state.mjs';
 
-const site = 'https://status.musait.app/';
+const site = 'https://durum.musait.app/';
 export const feedAddress = 'https://raw.githubusercontent.com/musaitapp/status/state/feed.xml';
 
 export async function readState(directory) {
@@ -29,7 +29,10 @@ const period = ({ from, to }) => to ? `${time(from)} - ${time(to)} (${length(Dat
 const xml = value => value.replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[sign]);
 const markdown = value => value.replace(/[\\`*_{}[\]()<>#|~]/g, '\\$&');
 
-/** Atom: one entry per incident and per announcement. An entry changes when it ends or gets a note. */
+/**
+ * Atom: one entry per incident and per announcement. An entry changes when it ends or gets a note.
+ * The ids keep the page's first address: with a new id a reader would show every old entry again.
+ */
 export function feed(state) {
   const entries = [
     ...state.incidents.map(incident => ({
