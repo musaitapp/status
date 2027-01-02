@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="tr">
+  <id>tag:status.musait.app,2026:feed</id>
+  <title>müsait hizmet durumu</title>
+  <updated>2026-12-29T14:13:11.348Z</updated>
+  <author><name>müsait</name></author>
+  <link rel="self" type="application/atom+xml" href="https://raw.githubusercontent.com/musaitapp/status/state/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://durum.musait.app/"/>
+  <entry>
+    <id>tag:status.musait.app,2026:incident/web/2026-12-29T14:08:11.797Z</id>
+    <title>Site ve randevu sayfaları: kısmi aksama (giderildi)</title>
+    <published>2026-12-29T14:08:11.797Z</published>
+    <updated>2026-12-29T14:13:11.348Z</updated>
+    <link rel="alternate" type="text/html" href="https://durum.musait.app/"/>
+    <content type="text">Sayfaların bir bölümü açılmadı.
+29 Ara 17:08 - 29 Ara 17:13 (5 dakika)</content>
+  </entry>
+  <entry>
+    <id>tag:status.musait.app,2026:notice/2026-12-28T01:17:18.090Z</id>
+    <title>Planlı bakım: Site ve randevu sayfaları, Mesajlar ve asistan, İşletme paneli</title>
+    <published>2026-12-28T01:17:18.090Z</published>
+    <updated>2026-12-28T01:17:18.090Z</updated>
+    <link rel="alternate" type="text/html" href="https://durum.musait.app/"/>
+    <content type="text">Planlı bir güvenlik provası yapılıyor. Mesajlar birkaç dakika gecikebilir, randevu alma açık kalır.
+28 Ara 04:19 - 28 Ara 04:52 (33 dakika)</content>
+  </entry>
+</feed>
